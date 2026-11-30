@@ -17,6 +17,7 @@
 # +--------------------------------------------------------------------------+
 
 from django.db.models.sql import compiler
+from ibm_db_django.sentinels import DefaultKeyword
 import sys
 from django.db.models.functions.json import JSONObject
 
@@ -528,7 +529,7 @@ class SQLInsertCompiler( compiler.SQLInsertCompiler, SQLCompiler ):
     def prepare_value(self, field, value):
         if value is None and not field.null and field.default is None:
             # Field is NOT NULL, no default in Python, but we got None → must fallback to DB2 DEFAULT
-            return self.connection.ops.insert_default_sql()
+            return DefaultKeyword()
         return super().prepare_value(field, value)
 
 class SQLDeleteCompiler( compiler.SQLDeleteCompiler, SQLCompiler ):

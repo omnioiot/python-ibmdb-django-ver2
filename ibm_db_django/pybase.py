@@ -27,6 +27,7 @@ except ImportError as e:
 from decimal import Decimal
 import regex
 import uuid
+from ibm_db_django.sentinels import DefaultKeyword
 
 import datetime
 # For checking django's version
@@ -282,7 +283,7 @@ class DB2CursorWrapper( Database.Cursor ):
 
     def _rewrite_default_params(self, query: str, params: list):
         """
-        Replace %s with DEFAULT when a param equals 'DEFAULT'.
+        Replace %s with DEFAULT when a param is a DefaultKeyword.
         Returns (query, new_params).
         """
         new_params = []
@@ -291,7 +292,7 @@ class DB2CursorWrapper( Database.Cursor ):
     
         for i, param in enumerate(params):
             if i < len(parts) - 1:
-                if isinstance(param, str) and param.upper() == "DEFAULT":
+                if isinstance(param, DefaultKeyword):
                     # Inline DEFAULT into SQL
                     new_query += "DEFAULT" + parts[i + 1]
                 else:
@@ -322,7 +323,7 @@ class DB2CursorWrapper( Database.Cursor ):
                 parameters, operation = self._resolve_parameters_in_aggregator_func(parameters, operation, ['COALESCE'], r'(COALESCE)\ *\(')
                 parameters, operation = self._format_parameters( parameters, operation )
                 parameters, operation = self._resolve_parameters_in_expression_func( parameters, operation )
-                if any(isinstance(p, str) and p.upper() == "DEFAULT" for p in parameters):
+                if any(isinstance(p, DefaultKeyword) for p in parameters):
                     operation, parameters = self._rewrite_default_params(operation, parameters) 
                 if operation.count( "%s" ) > 0:
                     operation = operation.replace("%s", "?")
