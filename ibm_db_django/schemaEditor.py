@@ -340,7 +340,7 @@ class DB2SchemaEditor(BaseDatabaseSchemaEditor):
             if field.primary_key or field.unique:
                 notnull = True
                 
-            definition, extra_params = self.column_sql(model, field, include_default=False, include_null=True, notnull=notnull)
+            definition, extra_params = self.column_sql(model, field, include_default=True, include_null=True, notnull=notnull)
             if definition is None:
                 continue
             # Check constraints can go on the column SQL here.
